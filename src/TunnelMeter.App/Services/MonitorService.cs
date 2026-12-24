@@ -234,9 +234,14 @@ public sealed class MonitorService : IDisposable
     {
         var today = DateOnly.FromDateTime(DateTime.Now);
         var days = Store.Daily(Plan.Cycle(today).Start, today);
-        // Windows history runs late; the sensor's own count of the VPN client is exact for as long as it has been running.
-        var measured = Store.LiveApps(TrafficScope.Carrier, new DateTimeOffset(today.ToDateTime(TimeOnly.MinValue))).Sum(a => a.Total);
-        Today = days[^1] with { Vpn = Math.Max(days[^1].Vpn, measured) };
+        // Windows history runs late; the sensor's own count is exact for as long as it has been running.
+        var midnight = new DateTimeOffset(today.ToDateTime(TimeOnly.MinValue));
+        long Measured(TrafficScope scope) => Store.LiveApps(scope, midnight).Sum(a => a.Total);
+        Today = days[^1] with
+        {
+            Vpn = Math.Max(days[^1].Vpn, Measured(TrafficScope.Carrier)),
+            Direct = Math.Max(days[^1].Direct, Measured(TrafficScope.Direct)),
+        };
         CycleVpn = days.SkipLast(1).Sum(d => d.Vpn) + Today.Vpn;
     }
 

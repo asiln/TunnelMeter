@@ -69,16 +69,26 @@ public partial class TaskbarWindow : Window
     {
         // The taskbar has its own light or dark setting, separate from the one apps use.
         Foreground = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", "SystemUsesLightTheme", 0) is 1 ? Brushes.Black : Brushes.White;
-        DownRate.Text = $"↓ {ByteFormat.Rate(_monitor.Down)}";
-        UpRate.Text = $"↑ {ByteFormat.Rate(_monitor.Up)}";
-        var vpn = ByteFormat.Size(_monitor.Today.Vpn);
+        DownRate.Text = ByteFormat.Rate(_monitor.Down);
+        UpRate.Text = ByteFormat.Rate(_monitor.Up);
+        var today = _monitor.Today;
+        VpnToday.Text = ByteFormat.Size(today.Vpn);
+        AllToday.Text = ByteFormat.Size(today.Total);
+        var plan = "Add your plan size in Settings to see what is left.";
         if (_monitor.Plan.QuotaBytes is { } quota)
         {
-            var left = quota - _monitor.Plan.TotalUsed(_monitor.CycleVpn, DateOnly.FromDateTime(DateTime.Now));
-            VpnToday.Text = $"VPN {vpn}";
-            PlanLeft.Text = left > 0 ? $"{ByteFormat.Size(left)} left" : "Plan used up";
+            var used = _monitor.Plan.TotalUsed(_monitor.CycleVpn, DateOnly.FromDateTime(DateTime.Now));
+            Ring.Show(used / (double)quota);
+            PlanLeft.Text = used < quota ? $"{ByteFormat.Size(quota - used)} left" : "Used up";
+            plan = $"VPN plan: {ByteFormat.Size(used)} of {ByteFormat.Size(quota)} used";
         }
-        else (VpnToday.Text, PlanLeft.Text) = (vpn, "VPN today");
+        else
+        {
+            Ring.Show(0);
+            PlanLeft.Text = "VPN today";
+        }
+        var tip = $"VPN today: {ByteFormat.Size(today.Vpn)}\nAll internet today: {ByteFormat.Size(today.Total)}\n{plan}\n\nClick to open TunnelMeter. Drag to move.";
+        if (!tip.Equals(Back.ToolTip)) Back.ToolTip = tip;
     }
 
     /// <summary>Moves the strip to where the taskbar is now, or hides it.</summary>
