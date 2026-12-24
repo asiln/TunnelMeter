@@ -2,6 +2,8 @@
 
 **See which apps use up your VPN data plan.**
 
+**[Download for Windows 11](https://github.com/asiln/TunnelMeter/releases/latest)**
+
 Windows lists everything sent through a VPN under one name: the VPN app. TunnelMeter looks inside, and shows which apps
 and sites are behind it, how much of your plan is left, and when it will run out.
 
@@ -26,8 +28,21 @@ and sites are behind it, how much of your plan is left, and when it will run out
 
 ## Install
 
-You need 64-bit Windows 11 and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) to build it.
-There is no ready-made download yet.
+You need 64-bit Windows 11.
+
+1. Download `TunnelMeter-Setup.exe` from the [latest release](https://github.com/asiln/TunnelMeter/releases/latest).
+2. Run it and approve the administrator prompt. Nothing else needs to be installed.
+
+The installer is not code-signed, so Windows SmartScreen may warn that the publisher is unknown. If you want to go ahead,
+choose **More info**, then **Run anyway**. Each release lists the file's SHA-256, and is built from this repository by
+[GitHub Actions](.github/workflows/build.yml).
+
+To remove it, use **Settings > Apps > Installed apps**. Your recorded usage is kept; delete it first in TunnelMeter's own
+Settings, or delete the folder `%LOCALAPPDATA%\TunnelMeter` afterwards.
+
+### Build it yourself
+
+This needs the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ```powershell
 git clone https://github.com/asiln/TunnelMeter.git
@@ -36,14 +51,8 @@ powershell -ExecutionPolicy Bypass -File scripts/publish.ps1
 powershell -ExecutionPolicy Bypass -File scripts/install.ps1
 ```
 
-The installer asks for administrator approval once. It copies the app to Program Files and starts it when you sign in.
-To try the app without installing, run `dotnet run --project src/TunnelMeter.App`.
-
-To remove it, add `-DeleteData` if you also want your recorded usage gone:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts/uninstall.ps1
-```
+`scripts/uninstall.ps1` removes that copy. To try the app without installing, run
+`dotnet run --project src/TunnelMeter.App`.
 
 ## Using it
 
