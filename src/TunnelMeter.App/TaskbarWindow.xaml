@@ -1,0 +1,32 @@
+<Window x:Class="TunnelMeter.App.TaskbarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="TunnelMeter taskbar widget" Width="184" Height="40" WindowStyle="None" ResizeMode="NoResize" AllowsTransparency="True"
+        ShowInTaskbar="False" ShowActivated="False" Focusable="False" Topmost="True" Background="Transparent">
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Open TunnelMeter" Click="OnOpen" />
+            <MenuItem Header="Use the floating widget" Click="OnFloat" />
+            <MenuItem Header="Hide widget" Click="OnHide" />
+        </ContextMenu>
+    </Window.ContextMenu>
+    <!-- Almost clear rather than clear: Windows passes clicks through fully transparent pixels. -->
+    <Border x:Name="Back" CornerRadius="4" Background="#01808080" Padding="8,0"
+            MouseLeftButtonDown="OnPress" MouseMove="OnMove" MouseLeftButtonUp="OnRelease" MouseEnter="OnHover" MouseLeave="OnHover"
+            ToolTipService.InitialShowDelay="800" ToolTip="Click to open TunnelMeter. Drag to move along the taskbar.">
+        <Grid VerticalAlignment="Center">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="84" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+            <TextBlock x:Name="DownRate" Style="{StaticResource Caption}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <TextBlock x:Name="UpRate" Grid.Row="1" Style="{StaticResource Caption}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <TextBlock x:Name="VpnToday" Grid.Column="1" Style="{StaticResource Caption}" FontWeight="SemiBold" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}" />
+            <TextBlock x:Name="PlanLeft" Grid.Row="1" Grid.Column="1" Style="{StaticResource Caption}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}" />
+        </Grid>
+    </Border>
+</Window>
