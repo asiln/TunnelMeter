@@ -1,0 +1,25 @@
+name: Bug report
+description: Something is wrong or a number looks off
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Screenshots can show the sites and apps you use. Please hide anything private before posting.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Run "winver" to see it.
+    validations:
+      required: true
+  - type: input
+    id: vpn
+    attributes:
+      label: VPN app
+      description: Name and version, and its process name from Task Manager if you know it.

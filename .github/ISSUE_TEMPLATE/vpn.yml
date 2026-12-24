@@ -1,0 +1,17 @@
+name: VPN app not recognised
+description: Your VPN app is listed as an ordinary app
+labels: [vpn-support]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: VPN app
+    validations:
+      required: true
+  - type: input
+    id: process
+    attributes:
+      label: Process names
+      description: From the Details tab in Task Manager, for example "example-vpn.exe, example-service.exe".
+    validations:
+      required: true
