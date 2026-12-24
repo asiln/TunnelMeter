@@ -3,7 +3,21 @@ param([Parameter(Mandatory)][string]$Setup)
 $ErrorActionPreference = 'Stop'
 $app = "$env:ProgramFiles\TunnelMeter"
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
-function Assert-That($Condition, [string]$What) { if ($Condition) { "ok: $What" } else { throw "FAILED: $What" } }
+$passed = New-Object Collections.Generic.List[string]
+# Shown on the run's summary page, so a failure can be understood without opening the log.
+trap {
+    $task = Get-ScheduledTaskInfo 'TunnelMeter Sensor' -ErrorAction SilentlyContinue
+    $events = Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Level = 2; StartTime = (Get-Date).AddMinutes(-5) } -MaxEvents 3 -ErrorAction SilentlyContinue
+    $details = @("$_", "passed: $($passed -join '; ')", "sensor task result: $($task.LastTaskResult)",
+        "running: $((Get-Process TunnelMeter* -ErrorAction SilentlyContinue).Name -join ', ')") + $events.Message
+    '::error::' + (($details -join "`n") -replace '%', '%25' -replace "`r", '' -replace "`n", '%0A')
+    exit 1
+}
+function Assert-That($Condition, [string]$What) {
+    if (-not $Condition) { throw "FAILED: $What" }
+    $passed.Add($What)
+    "ok: $What"
+}
 function Invoke-Silent([string]$File) {
     $process = Start-Process $File '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait -PassThru
     Assert-That ($process.ExitCode -eq 0) "$(Split-Path $File -Leaf) exit code $($process.ExitCode)"
