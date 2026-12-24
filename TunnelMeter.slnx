@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/TunnelMeter.Core/TunnelMeter.Core.csproj" />
+    <Project Path="src/TunnelMeter.Sensor/TunnelMeter.Sensor.csproj" />
+    <Project Path="src/TunnelMeter.App/TunnelMeter.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TunnelMeter.Core.Tests/TunnelMeter.Core.Tests.csproj" />
+  </Folder>
+</Solution>

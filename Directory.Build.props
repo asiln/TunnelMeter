@@ -1,0 +1,13 @@
+<Project>
+  <PropertyGroup>
+    <!-- Outside the repo, so build output is never synced when the repo is in a cloud folder such as OneDrive. -->
+    <ArtifactsPath>$(LOCALAPPDATA)\TunnelMeter-build</ArtifactsPath>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>1.0.0</Version>
+    <Product>TunnelMeter</Product>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+</Project>

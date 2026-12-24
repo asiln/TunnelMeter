@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+*.user
+.dist/
+
+# Notes stay local. Only these documents are public.
+*.md
+!/README.md
+!/CONTRIBUTING.md
+
+# Recorded usage
+*.db
+*.db-shm
+*.db-wal
