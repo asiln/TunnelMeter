@@ -32,19 +32,25 @@ internal static class Taskbar
         return new Layout(area, trayLeft, GetDpiForWindow(bar));
     }
 
-    /// <summary>Edges of the weather button. Slow, and Windows may rename it, so call it off the UI thread and expect null.</summary>
-    public static (int Left, int Right)? FindWeather()
+    public sealed record Buttons((int Left, int Right)? Weather, int? Start);
+
+    /// <summary>Finds the weather and Start buttons. Slow, and Windows may rename it, so call it off the UI thread and expect nulls.</summary>
+    public static Buttons FindButtons()
     {
         try
         {
             var bar = FindWindow("Shell_TrayWnd", null);
-            if (bar == 0) return null;
-            var button = AutomationElement.FromHandle(bar).FindFirst(TreeScope.Descendants,
-                new PropertyCondition(AutomationElement.AutomationIdProperty, "WidgetsButton"));
-            if (button is null || button.Current.BoundingRectangle is not { IsEmpty: false } r) return null;
-            return ((int)r.Left, (int)r.Right);
+            if (bar == 0) return new(null, null);
+            var root = AutomationElement.FromHandle(bar);
+            return new(Edges(root, "WidgetsButton"), Edges(root, "StartButton")?.Left);
         }
-        catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException or TimeoutException or ArgumentException) { return null; }
+        catch (Exception e) when (e is ElementNotAvailableException or COMException or InvalidOperationException or TimeoutException or ArgumentException) { return new(null, null); }
+    }
+
+    private static (int Left, int Right)? Edges(AutomationElement root, string id)
+    {
+        var button = root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.AutomationIdProperty, id));
+        return button?.Current.BoundingRectangle is { IsEmpty: false } r ? ((int)r.Left, (int)r.Right) : null;
     }
 
     private static bool IsFullScreen(Rect monitor)

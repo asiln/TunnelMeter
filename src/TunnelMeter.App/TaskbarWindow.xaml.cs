@@ -17,10 +17,11 @@ public partial class TaskbarWindow : Window
 {
     private const string PositionKey = "taskbar-position";
     private const int DragThreshold = 4;
+    private const double SpeedIconsWidth = 13, SpeedsWidth = 55, FullWidth = 238, CompactWidth = FullWidth - SpeedIconsWidth - SpeedsWidth, StripHeight = 40;
     private readonly MonitorService _monitor = App.Current.Monitor;
     private readonly WinEventProc _onForeground; // held so the garbage collector does not free it while Windows uses it
     private nint _handle, _hook;
-    private (int Left, int Right)? _weather;
+    private Taskbar.Buttons _buttons = new(null, null);
     private int? _saved;
     private (int Cursor, int Window)? _press;
     private bool _dragging;
@@ -41,7 +42,7 @@ public partial class TaskbarWindow : Window
             _hook = SetWinEventHook(3, 3, 0, _onForeground, 0, 0, 0);
             Follow();
         };
-        Loaded += (_, _) => FindWeather();
+        Loaded += (_, _) => FindButtons();
         _monitor.Updated += OnTick;
         Closed += (_, _) =>
         {
@@ -53,15 +54,15 @@ public partial class TaskbarWindow : Window
 
     private void OnTick()
     {
-        // The weather button changes width with its text.
-        if (_saved is null && ++_ticks % 30 == 0) FindWeather();
+        // Start moves as apps open, and the weather button changes width with its text.
+        if (_saved is null && ++_ticks % 5 == 0) FindButtons();
         Refresh();
         Follow();
     }
 
-    private async void FindWeather()
+    private async void FindButtons()
     {
-        _weather = await Task.Run(Taskbar.FindWeather);
+        _buttons = await Task.Run(Taskbar.FindButtons);
         Follow();
     }
 
@@ -97,12 +98,22 @@ public partial class TaskbarWindow : Window
         if (_handle == 0 || _dragging || ContextMenu.IsOpen) return;
         if (Taskbar.Read() is { } layout)
         {
-            var width = (int)Math.Round(Width * layout.Dpi / 96);
-            var gap = (int)(8 * layout.Dpi / 96);
-            if (TaskbarPlacement.Left((layout.Bar.Left, layout.Bar.Right), layout.TrayLeft, _weather, width, gap, _saved) is { } left)
+            int Pixels(double size) => (int)Math.Round(size * layout.Dpi / 96);
+            int? Fit(double width, int? start) => TaskbarPlacement.Left((layout.Bar.Left, layout.Bar.Right), layout.TrayLeft, _buttons.Weather, start, Pixels(width), Pixels(6), _saved);
+            var compact = false;
+            var left = Fit(FullWidth, _buttons.Start);
+            if (left is null)
             {
-                var height = (int)Math.Round(Height * layout.Dpi / 96);
-                Place(left, layout.Bar.Top + (layout.Bar.Height - height) / 2, width, height);
+                compact = true;
+                // With no free space at all, partly covering an icon beats vanishing: the strip can still be dragged.
+                left = Fit(CompactWidth, _buttons.Start) ?? Fit(CompactWidth, null);
+            }
+            if (left is { } x)
+            {
+                SpeedIcons.Width = new GridLength(compact ? 0 : SpeedIconsWidth);
+                Speeds.Width = new GridLength(compact ? 0 : SpeedsWidth);
+                var height = Pixels(StripHeight);
+                Place(x, layout.Bar.Top + (layout.Bar.Height - height) / 2, Pixels(compact ? CompactWidth : FullWidth), height);
                 return;
             }
         }
@@ -130,7 +141,7 @@ public partial class TaskbarWindow : Window
         _dragging = true;
         if (Taskbar.Read() is not { } layout || !GetWindowRect(_handle, out var r)) return;
         var wanted = press.Window + cursor.X - press.Cursor - layout.Bar.Left;
-        if (TaskbarPlacement.Left((layout.Bar.Left, layout.Bar.Right), layout.TrayLeft, null, r.Width, 0, wanted) is not { } left) return;
+        if (TaskbarPlacement.Left((layout.Bar.Left, layout.Bar.Right), layout.TrayLeft, null, null, r.Width, 0, wanted) is not { } left) return;
         _saved = left - layout.Bar.Left;
         Place(left, r.Top, r.Width, r.Height);
     }
