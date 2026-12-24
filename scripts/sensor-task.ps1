@@ -15,7 +15,7 @@ if (-not $UserSid) {
     # Approval may have come from another administrator account. The person at the screen is the one running Explorer.
     $session = (Get-Process -Id $PID).SessionId
     $explorer = Get-CimInstance Win32_Process -Filter "Name='explorer.exe' AND SessionId=$session" | Select-Object -First 1
-    $UserSid = if ($explorer) { (Invoke-CimMethod $explorer GetOwnerSid).Sid } else { [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
+    $UserSid = if ($explorer) { (Invoke-CimMethod -InputObject $explorer -MethodName GetOwnerSid).Sid } else { [Security.Principal.WindowsIdentity]::GetCurrent().User.Value }
 }
 $user = (New-Object Security.Principal.SecurityIdentifier $UserSid).Translate([Security.Principal.NTAccount]).Value
 Register-ScheduledTask $task -Force `
