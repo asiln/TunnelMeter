@@ -17,7 +17,7 @@ and sites are behind it, how much of your plan is left, and when it will run out
 - **VPN and direct traffic kept apart**, so a big download outside the VPN is not blamed for your plan.
 - **Plan tracking**: used, left, and the day it runs out at your current pace.
 - **30 days of history on first launch**, read from Windows' own records.
-- **A taskbar readout** of speed, VPN use today and plan left. Drag it along the taskbar, or switch to a floating widget.
+- **A taskbar readout**: speed, VPN use today, a ring showing how much of the plan is used, and all internet use today. Drag it along the taskbar, or switch to a floating widget.
 - **Private**: no account, no telemetry, and the app makes no network requests.
 
 | On the taskbar | Floating |
