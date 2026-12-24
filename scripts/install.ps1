@@ -3,7 +3,6 @@
 param([string]$Source = "$env:LOCALAPPDATA\TunnelMeter-build\publish", [string]$UserSid)
 $ErrorActionPreference = 'Stop'
 $target = "$env:ProgramFiles\TunnelMeter"
-$task = 'TunnelMeter Sensor'
 
 if (-not $UserSid) {
     if (-not (Test-Path "$Source\TunnelMeter.exe")) { throw "Nothing to install in $Source. Run scripts/publish.ps1 first." }
@@ -21,17 +20,8 @@ if (-not $UserSid) {
     return
 }
 
-Stop-ScheduledTask $task -ErrorAction SilentlyContinue
-Get-Process TunnelMeter, TunnelMeter.Sensor -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Sleep 1
+& "$PSScriptRoot\sensor-task.ps1" -Remove
 # Program Files matters: a program that starts elevated must not be replaceable without admin rights.
 if (Test-Path $target) { Remove-Item $target -Recurse -Force }
 Copy-Item $Source $target -Recurse
-$user = (New-Object Security.Principal.SecurityIdentifier $UserSid).Translate([Security.Principal.NTAccount]).Value
-Register-ScheduledTask $task -Force `
-    -Action (New-ScheduledTaskAction "$target\sensor\TunnelMeter.Sensor.exe" "--user $UserSid") `
-    -Trigger (New-ScheduledTaskTrigger -AtLogOn -User $user) `
-    -Principal (New-ScheduledTaskPrincipal -UserId SYSTEM -RunLevel Highest) `
-    -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0 -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)) `
-    -Description 'Measures data use per app for TunnelMeter.' | Out-Null
-Start-ScheduledTask $task
+& "$PSScriptRoot\sensor-task.ps1" -AppFolder $target -UserSid $UserSid

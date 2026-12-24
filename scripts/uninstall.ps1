@@ -10,8 +10,5 @@ if (-not $Elevated) {
     'TunnelMeter removed.'
     return
 }
-Stop-ScheduledTask 'TunnelMeter Sensor' -ErrorAction SilentlyContinue
-Unregister-ScheduledTask 'TunnelMeter Sensor' -Confirm:$false -ErrorAction SilentlyContinue
-Get-Process TunnelMeter, TunnelMeter.Sensor -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Sleep 1
+& "$PSScriptRoot\sensor-task.ps1" -Remove
 if (Test-Path "$env:ProgramFiles\TunnelMeter") { Remove-Item "$env:ProgramFiles\TunnelMeter" -Recurse -Force }

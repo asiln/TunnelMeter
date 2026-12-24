@@ -1,0 +1,10 @@
+See which apps use up your VPN data plan.
+
+**To install:** download `TunnelMeter-Setup.exe` below, run it and approve the administrator prompt. Needs 64-bit Windows 11.
+
+The installer is not code-signed, so Windows SmartScreen may show a warning. Choose **More info**, then **Run anyway** if you want to go ahead.
+
+**Known limits**
+- The accuracy of per-app VPN figures has not been checked against a large download yet.
+- Per-app VPN figures start when TunnelMeter is installed. Windows keeps no record of them for earlier days.
+- If your VPN app is listed as an ordinary app, please open an issue with its process name.
